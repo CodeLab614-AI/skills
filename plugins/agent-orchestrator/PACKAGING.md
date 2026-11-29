@@ -81,3 +81,24 @@ The probe matched the text `git push origin main` anywhere and therefore also bl
   branch).
 - Opening Codex in a folder for the first time adds `[projects."<folder>"] trust_level = "trusted"` when the person
   accepts; that is the person's choice, not the plugin's.
+
+## In-session subagents (metrics, issue #22 part 1)
+
+Workers and reviewers the Orchestrator launches as subagents inside its own session do not go through `launch`, so they
+need their own reader. Checked read-only on 2026-11-29 on this machine.
+
+| Tool | What the logs show | State in the report |
+|---|---|---|
+| Claude Code | `~/.claude/projects/<project>/<orchestrator session id>/subagents/agent-<id>.jsonl` (same line format as a transcript, dedup by `message.id`) plus `agent-<id>.meta.json` (`agentType`, `description`, `model`, `effort`, `finished`) | Implemented: `metrics/claude.py read_subagents`, one row per subagent with events inside the issue window |
+| Codex | the parent rollout has `SubAgentActivity` items (`kind`, `agent_thread_id`) and `spawn_agent` tool calls; the child threads appear as their own rollout files | no verificado; not supported in phase 1 (no rows) |
+| OpenCode | `session_v2` has a `parent_id` column, but none of the 32 sessions here uses it | no verificado; not supported in phase 1 (no rows) |
+| pi | only `parentId` between entries of the same session tree (not subagents); nothing else found | not supported in phase 1 (no rows) |
+| Antigravity | each conversation `.db` has a `parent_references` table; its meaning was not checked | no verificado; not supported in phase 1 (no rows) |
+
+Convention for Claude Code (the Orchestrator follows it): the subagent `description` starts with
+`T<task> <role>: <short text>`, `<role>` being an `agent-*.md` role name without the `agent-` prefix (`code-worker`,
+`code-reviewer`, `docs-worker`, `docs-reviewer`, `e2e-worker`, `e2e-reviewer`, `unit-test-worker`,
+`unit-test-reviewer`). The row shows `agent-<role>` and the task. Any other description gives role «subagente» and task «—».
+Working time is `turns()` from the subagent's first event, clipped to the issue window. «Vueltas de revisión» is the
+number of human turns the subagent received (its first prompt plus every resumption); resumptions are not marked in the
+file otherwise.
