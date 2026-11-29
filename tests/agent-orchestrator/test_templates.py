@@ -139,3 +139,9 @@ def test_workflow_wording():
     assert "one worker plus its reviewer" in _text(TEMPLATES / "workflows" / "agent-flow-quick.md")
     full = _text(TEMPLATES / "workflows" / "agent-flow-full.md")
     assert "own sub-issues" in full and "after the code sub-issues are merged" in full
+
+
+def test_orchestrator_posts_live_metrics_after_each_merge():
+    text = _orch()
+    assert "issue-window done" in text and "metrics --issue N --post" in text
+    assert text.index("task-merge --issue") < text.index("issue-window done")
