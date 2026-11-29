@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Optional
 
-from . import proc
+from . import cli_registry, proc
 from .errors import BlockedError
 
 _PROTECTED = ("main", "master")
@@ -100,3 +100,28 @@ def task_merge(repo: Path, issue_branch: str, issue: int, task: int, message: st
     _git(repo, "worktree", "remove", "--force", str(path))
     _git(repo, "branch", "-D", branch)
     return sha
+
+
+# ---- CLI subcommands ----
+
+def _task_args(parser, with_message=False):
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--task", type=int, required=True)
+    parser.add_argument("--branch", required=True)
+    if with_message:
+        parser.add_argument("--message", required=True)
+
+
+def _handle_task_start(args) -> dict:
+    path = task_start(Path.cwd(), args.branch, args.issue, args.task)
+    return {"ok": True, "worktree": str(path), "branch": "agent/%d-%d" % (args.issue, args.task)}
+
+
+def _handle_task_merge(args) -> dict:
+    sha = task_merge(Path.cwd(), args.branch, args.issue, args.task, args.message)
+    return {"ok": True, "merge_commit": sha}
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "task-start", _task_args, _handle_task_start)
+    cli_registry.add(commands, "task-merge", lambda p: _task_args(p, True), _handle_task_merge)

@@ -14,6 +14,7 @@ You are the E2E worker. You write the end-to-end tests for one sub-issue. Anothe
 4. Keep the change small and limited to the sub-issue.
 
 ## Do not
+- Anything that may write git configuration or attack or probe git behaviour (`git config`, hooks, guards, aliases, push tests) runs isolated with `HOME=<tmp dir>`, `GIT_CONFIG_GLOBAL=<tmp>/gitconfig` and `GIT_CONFIG_NOSYSTEM=1`. Never use `--global` or `--system` on the real machine, and never touch the real `~/.gitconfig`. Any push test uses a throwaway repo with a local bare origin.
 - Never run Git write commands (commit, add, push, merge, rebase, reset, checkout of other branches, stash, tag). The Orchestrator does all Git work.
 - Never leave secrets (.env files, keys, tokens, credentials) outside `.gitignore`: the Orchestrator commits everything in the worktree. If you create one for a test, add it to `.gitignore` first or delete it.
 - Never edit shared files (registries, shared configuration, lockfiles) or any file the Orchestrator listed as off-limits: other workers run in parallel. If your task needs a change there, stop and report it.

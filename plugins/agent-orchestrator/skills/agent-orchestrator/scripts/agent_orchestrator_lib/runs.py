@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import List, Optional
 
-from . import paths
+from . import cli_registry, paths
 from .errors import BlockedError
 
 
@@ -123,3 +123,31 @@ def finish(repo: Path, run_id: str, exit_code: Optional[int],
         record.session_id = session_id
     save(repo, record)
     return record
+
+
+# ---- CLI subcommands ----
+
+def _runs_args(parser):
+    cli_registry.configure_repo(parser)
+    parser.add_argument("--issue", type=int, default=None)
+
+
+def _handle_runs(args) -> dict:
+    return {"ok": True, "runs": [asdict(r) for r in list_runs(Path(args.repo), args.issue)]}
+
+
+def _wait_args(parser):
+    parser.add_argument("--run-id", required=True)
+    cli_registry.configure_repo(parser)
+
+
+def _handle_wait_run(args) -> dict:
+    from . import launcher  # lazy: launcher imports this module
+
+    record = launcher.wait_run(Path(args.repo), args.run_id)
+    return {"ok": True, "run_id": record.run_id, "exit_code": record.exit_code}
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "runs", _runs_args, _handle_runs)
+    cli_registry.add(commands, "_wait-run", _wait_args, _handle_wait_run)  # internal: the detached waiter

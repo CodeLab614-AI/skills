@@ -29,6 +29,7 @@ Each subtask has its own sub-issue, worktree, worker and reviewer, and at most 5
 ## 4. Merge locally and report
 The Orchestrator merges only locally into the issue branch; the person integrates the PR.
 15. When a task is `PASA`, first check with `git -C <worktree> status --porcelain` that there are no test artifacts or files foreign to the sub-issue; remove them before merging. Then `task-merge --issue N --task M --branch <issue-branch> --message "<message>"`. It commits everything in the worktree, so check no secrets (.env, keys, tokens) are outside `.gitignore` first. Then run `issue-window done --issue N --task M --subissue S` and `metrics --issue N --post` (one live comment on the issue, edited each time). Comment the status on the sub-issue; do not close it by hand.
+15b. Workers and reviewers that may write git configuration or probe git behaviour run isolated: `HOME=<tmp dir>`, `GIT_CONFIG_GLOBAL=<tmp>/gitconfig`, `GIT_CONFIG_NOSYSTEM=1`; never `--global`/`--system` on the real machine; push tests use a throwaway repo with a local bare origin.
 16. Commits and the PR carry no AI attribution (no co-author line, no generated-with line).
 17. Push only the issue branch. Open the PR with `gh pr create`. Its body lists «Closes #N» for the parent issue AND for every sub-issue, one per line, so all close on integration.
 18. Finish with `issue-window finish --issue N`, then `metrics --issue N --post` once more (never `gh issue comment` for metrics).

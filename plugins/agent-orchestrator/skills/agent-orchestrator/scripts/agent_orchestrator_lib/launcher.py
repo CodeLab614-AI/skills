@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import List, Optional
 
-from . import paths, proc, runs, slots
+from . import cli_registry, paths, proc, runs, slots
 from .errors import BlockedError, log_error
 
 PROMPT_NOTE = "Ejecuta la tarea del fichero adjunto."
@@ -210,3 +210,34 @@ def wait_run(repo: Path, run_id: str) -> runs.RunRecord:
         finally:
             slots.release(slot_dir, run_id)
     return record
+
+
+# ---- CLI subcommands ----
+
+def _launch_args(parser):
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--task", type=int, default=None)
+    parser.add_argument("--role", required=True)
+    parser.add_argument("--tool", required=True)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--effort", default=None)
+    parser.add_argument("--cwd", required=True)
+    parser.add_argument("--prompt-file", required=True)
+
+
+def _handle_launch(args) -> dict:
+    from dataclasses import asdict
+
+    spec = RunSpec(issue=args.issue, task=args.task, role=args.role, tool=args.tool,
+                   model=args.model, effort=args.effort, cwd=Path(args.cwd),
+                   prompt_file=Path(args.prompt_file))
+    if not spec.prompt_file.is_file():
+        raise BlockedError("bad_input", "Prompt file not found: %s" % args.prompt_file)
+    build_argv(spec, spec.prompt_file, "x", Path("x"))  # unknown tool refused before a slot is taken
+    record = launch(spec)
+    return {"ok": True, "run_id": record.run_id, "pid": record.pid, "output_path": record.output_path,
+            "record": asdict(record)}
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "launch", _launch_args, _handle_launch)

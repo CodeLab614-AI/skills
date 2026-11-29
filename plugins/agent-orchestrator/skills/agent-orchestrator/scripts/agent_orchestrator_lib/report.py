@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import List, Optional, Tuple
 
-from . import errors, issue_window, prices, runs, timeline
+from . import cli_registry, errors, issue_window, live_metrics, paths, prices, runs, timeline
 from .metrics import antigravity, claude, codex, opencode, pi
 from .metrics import model as mm
 
@@ -257,3 +257,34 @@ def render(issue: int, rows: List[AgentRow], totals: Totals) -> str:
               "_Costo calculado con precios del %s; con suscripción equivale a precio de API._"
               % (totals.prices_updated or NO_DATA), ""]
     return "\n".join(lines)
+
+
+# ---- CLI subcommands ----
+
+def _metrics_args(parser):
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--out", default=None)
+    parser.add_argument("--post", action="store_true")
+    parser.add_argument("--prices", default=None)
+    cli_registry.configure_repo(parser)
+
+
+def _handle_metrics(args) -> dict:
+    if not args.out and not args.post:
+        raise errors.BlockedError("bad_input", "metrics needs --out <file> and/or --post.")
+    table = prices.load(Path(args.prices) if args.prices else paths.skill_root() / "scripts" / "prices.json")
+    rows, totals = build(Path(args.repo), args.issue, Path.home(), table)
+    text = render(args.issue, rows, totals)
+    result = {"ok": True, "rows": len(rows)}
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        result["out"] = str(out)
+    if args.post:
+        result["posted"] = live_metrics.post(Path(args.repo), args.issue, text)
+    return result
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "metrics", _metrics_args, _handle_metrics)
