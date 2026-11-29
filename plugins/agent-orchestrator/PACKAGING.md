@@ -74,6 +74,22 @@ Antigravity also fires SessionStart in `agy --print` workers: the worker marker 
 The probe matched the text `git push origin main` anywhere and therefore also blocked a harmless `echo`: the real guard
 (T4) must parse the command, not search text.
 
+### Two layers (T4 review)
+
+- Layer 1, `guard` (text): parses the command (quotes, `$(...)`, backticks, `eval`, `bash -c`, wrappers such as
+  `timeout`/`sudo`/`xargs`/`find -exec`, branch changes between segments, `push.default`, `remote.<r>.push`, upstream).
+- Layer 2, git `pre-push` hook installed by `init` (`hooks.py`): rejects any push whose remote ref is
+  `refs/heads/main`, whatever started it. Respects `core.hooksPath`; an existing `pre-push` is renamed to
+  `pre-push.agent-orchestrator-chained` and called after ours; idempotent. Undo: delete `pre-push` and, if the chained
+  file exists, rename it back to `pre-push`.
+- The protected branch is `main`, `master` and the branch `origin/HEAD` points to (`git symbolic-ref`); both layers
+  resolve it the same way, case-insensitively. Layer 1 also denies `send-pack`/`receive-pack` (they skip `pre-push`),
+  `GIT_CONFIG_*` assignments, and any `rm`/`mv`/`chmod`/`cp`/`tee`/`sed`/redirection on the hook, the hooks folder or
+  `.git/config`.
+- What layer 1 cannot express and layer 2 covers: shell variables (`git push origin $BR`), scripts or Makefiles that call
+  git, other programs that push, `GIT_CONFIG_*` variables, aliases defined later. Layer 1 also denies `--no-verify` on
+  push and changes to `core.hooksPath` / `alias.*`.
+
 ## Other findings
 
 - The person's Engram rule «la IA nunca hace git push» (fc7738bb) made a Claude Code session refuse the push before the

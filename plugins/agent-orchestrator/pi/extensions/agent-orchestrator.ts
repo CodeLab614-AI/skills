@@ -26,7 +26,29 @@ function sessionStart(sessionId?: string): { context?: string; title?: string } 
   }
 }
 
+// Pre-command guard: asks the CLI whether a shell command may run. Allows on any failure.
+function guardReason(command: string, cwd: string): string | null {
+  try {
+    const out = execFileSync("python3", [CLI, "guard", "--tool", "pi"], {
+      encoding: "utf8",
+      input: JSON.stringify({ command, cwd }),
+      timeout: 15000,
+    }).trim();
+    return out ? (JSON.parse(out).reason ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function (pi: ExtensionAPI) {
+  // The guard applies to the Orchestrator and to workers alike.
+  pi.on("tool_call", async (event: any) => {
+    if (event?.toolName !== "bash") return undefined;
+    const command = String(event.input?.command ?? "");
+    if (!command) return undefined;
+    const reason = guardReason(command, process.cwd());
+    return reason ? { block: true, reason } : undefined;
+  });
   if (isWorker()) return; // workers cost no process
   let context = "";
   let injected = false; // a custom message stays in the context: inject once per session

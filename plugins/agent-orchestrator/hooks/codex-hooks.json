@@ -11,6 +11,18 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/skills/agent-orchestrator/scripts/agent_orchestrator.py\" guard --tool codex",
+            "statusMessage": "agent-orchestrator: block push/merge to main"
+          }
+        ]
+      }
     ]
   }
 }

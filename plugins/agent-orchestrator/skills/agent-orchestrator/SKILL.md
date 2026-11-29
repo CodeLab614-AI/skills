@@ -19,7 +19,7 @@ Run `python3 scripts/agent_orchestrator.py <subcommand>` from this skill folder,
 | Subcommand | What it does |
 |---|---|
 | `check` | Checks git, gh (session and `repo` scope), the GitHub remote and Python |
-| `init` | Copies the role and workflow templates into `.agents/` without overwriting |
+| `init` | Copies the role and workflow templates into `.agents/` without overwriting; also installs the git `pre-push` hook that rejects any push to `main` (an existing hook is chained) |
 | `task-start --issue N --task M --branch B` | Creates the worktree and auxiliary branch for a subtask, from the issue branch |
 | `task-merge --issue N --task M --branch B --message "..."` | Commits the worktree and merges it into the issue branch |
 | `launch --issue N --task M --role R --tool T --model X [--effort E] --cwd D --prompt-file F` | Starts a worker (5-slot limit) |

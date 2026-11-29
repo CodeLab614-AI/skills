@@ -6,6 +6,18 @@
         "command": "python3 ./skills/agent-orchestrator/scripts/agent_orchestrator.py session-start --tool antigravity",
         "timeout": 10
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 ./skills/agent-orchestrator/scripts/agent_orchestrator.py guard --tool antigravity",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
