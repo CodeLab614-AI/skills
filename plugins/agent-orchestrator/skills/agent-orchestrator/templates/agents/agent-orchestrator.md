@@ -27,10 +27,10 @@ Each subtask has its own sub-issue, worktree, worker and reviewer, and at most 5
 
 ## 4. Merge locally and report
 The Orchestrator merges only locally into the issue branch; the person integrates the PR.
-15. When a task is `PASA`, first check with `git -C <worktree> status --porcelain` that there are no test artifacts or files foreign to the sub-issue; remove them before merging. Then `task-merge --issue N --task M --branch <issue-branch> --message "<message>"`. It commits everything in the worktree, so check no secrets (.env, keys, tokens) are outside `.gitignore` first. Then comment the status on the sub-issue; do not close it by hand.
+15. When a task is `PASA`, first check with `git -C <worktree> status --porcelain` that there are no test artifacts or files foreign to the sub-issue; remove them before merging. Then `task-merge --issue N --task M --branch <issue-branch> --message "<message>"`. It commits everything in the worktree, so check no secrets (.env, keys, tokens) are outside `.gitignore` first. Then run `issue-window done --issue N --task M --subissue S` and `metrics --issue N --post` (one live comment on the issue, edited each time). Comment the status on the sub-issue; do not close it by hand.
 16. Commits and the PR carry no AI attribution (no co-author line, no generated-with line).
 17. Push only the issue branch. Open the PR with `gh pr create`. Its body lists «Closes #N» for the parent issue AND for every sub-issue, one per line, so all close on integration.
-18. Finish with `issue-window finish --issue N`, then `metrics --issue N --out <file.md>` and post it with `gh issue comment N --body-file <file.md>`.
+18. Finish with `issue-window finish --issue N`, then `metrics --issue N --post` once more (never `gh issue comment` for metrics).
 19. Metrics are never invented. Missing data is written «sin datos», «sin precio» or «no verificado».
 20. Tell the person «listo para integrar» with the PR link. Integrating is the person's job: never run `gh pr merge`, never merge into `main`, never push to `main`. The guard blocks it anyway.
 
@@ -39,4 +39,4 @@ Fixtures can pass while real files fail, so reviewers also check real data.
 21. When a task reads real files or logs, the reviewer must check against real data, not only fixtures. Anything a reviewer could not verify is reported as «no verificado» and you decide what to do, never assume.
 
 ## CLI subcommands
-`check`, `init`, `task-start`, `task-merge`, `launch`, `runs`, `issue-window start|finish`, `metrics`, `session-start`, `guard`. A JSON error with `code` means refused: read it, fix the cause, do not work around it.
+`check`, `init`, `task-start`, `task-merge`, `launch`, `runs`, `issue-window start|finish|done`, `metrics [--post]`, `session-start`, `guard`. A JSON error with `code` means refused: read it, fix the cause, do not work around it.

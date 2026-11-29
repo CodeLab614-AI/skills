@@ -118,8 +118,10 @@ COMMANDS["_wait-run"] = (_wait_args, _handle_wait_run)  # internal: the detached
 
 
 def _window_args(parser):
-    parser.add_argument("action", choices=["start", "finish"])
+    parser.add_argument("action", choices=["start", "finish", "done"])
     parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--task", type=int, default=None)
+    parser.add_argument("--subissue", type=int, default=None)
     parser.add_argument("--tool", default=None)
     parser.add_argument("--session-id", default=None)
     _configure_repo(parser)
@@ -128,6 +130,10 @@ def _window_args(parser):
 def _handle_window(args) -> dict:
     from agent_orchestrator_lib import issue_window
     repo = Path(args.repo)
+    if args.action == "done":
+        if args.task is None or args.subissue is None:
+            raise BlockedError("bad_input", "issue-window done needs --task and --subissue.")
+        return {"ok": True, "window": issue_window.done(repo, args.issue, args.task, args.subissue)}
     if args.action == "start":
         return {"ok": True, "window": issue_window.start(repo, args.issue, args.tool, args.session_id)}
     return {"ok": True, "window": issue_window.finish(repo, args.issue)}
@@ -135,19 +141,28 @@ def _handle_window(args) -> dict:
 
 def _metrics_args(parser):
     parser.add_argument("--issue", type=int, required=True)
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out", default=None)
+    parser.add_argument("--post", action="store_true")
     parser.add_argument("--prices", default=None)
     _configure_repo(parser)
 
 
 def _handle_metrics(args) -> dict:
-    from agent_orchestrator_lib import paths, prices, report
+    from agent_orchestrator_lib import live_metrics, paths, prices, report
+    if not args.out and not args.post:
+        raise BlockedError("bad_input", "metrics needs --out <file> and/or --post.")
     table = prices.load(Path(args.prices) if args.prices else paths.skill_root() / "scripts" / "prices.json")
     rows, totals = report.build(Path(args.repo), args.issue, Path.home(), table)
-    out = Path(args.out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(report.render(args.issue, rows, totals), encoding="utf-8")
-    return {"ok": True, "out": str(out), "rows": len(rows)}
+    text = report.render(args.issue, rows, totals)
+    result = {"ok": True, "rows": len(rows)}
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(text, encoding="utf-8")
+        result["out"] = str(out)
+    if args.post:
+        result["posted"] = live_metrics.post(Path(args.repo), args.issue, text)
+    return result
 
 
 COMMANDS["issue-window"] = (_window_args, _handle_window)
