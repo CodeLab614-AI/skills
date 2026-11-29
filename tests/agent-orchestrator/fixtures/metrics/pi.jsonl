@@ -1,0 +1,5 @@
+{"type": "session", "id": "s", "timestamp": "2026-01-01T10:00:00.000Z"}
+{"type": "message", "timestamp": "2026-01-01T10:00:01.000Z", "message": {"role": "system"}}
+{"type": "message", "timestamp": "2026-01-01T10:00:02.000Z", "message": {"role": "user"}}
+{"type": "message", "timestamp": "2026-01-01T10:00:09.000Z", "message": {"role": "assistant", "model": "pi-test-1", "usage": {"input": 200, "output": 30, "cacheRead": 50, "cacheWrite": 5, "reasoning": 7, "totalTokens": 292, "cost": {"total": 0.0123}}}}
+{"type": "message", "timestamp": "2026-01-01T10:00:19.000Z", "message": {"role": "assistant", "model": "pi-test-1", "usage": {"input": 100, "output": 10, "cacheRead": 0, "cacheWrite": 0, "reasoning": 0, "totalTokens": 110, "cost": {"total": 0.002}}}}
