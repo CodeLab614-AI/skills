@@ -1,0 +1,1 @@
+{"name":"codelab614-skills","interface":{"displayName":"CodeLab614 skills"},"plugins":[{"name":"agent-orchestrator","source":{"source":"local","path":"./plugins/agent-orchestrator"},"policy":{"installation":"AVAILABLE"},"category":"Developer Tools"}]}
