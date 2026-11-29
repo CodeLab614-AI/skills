@@ -137,7 +137,7 @@ def test_subagent_rows_in_report(home, tmp_path):
     issue_window.start(repo, 8, "claude", "orq-1")
     win = issue_window.read(repo, 8)
     # window opens now; subagent events must fall after it
-    base = datetime.fromisoformat(win["started_at"])
+    base = datetime.fromisoformat(win["started_at"].replace("Z", "+00:00"))
     def iso(sec):
         return datetime.fromtimestamp(base.timestamp() + sec, tz=timezone.utc).isoformat()
     _sub_files(home, "orq-1", "w1", "T3 code-worker: x",
