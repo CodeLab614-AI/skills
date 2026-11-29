@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import subprocess  # nosec B404
 from pathlib import Path
-from typing import List, Mapping, Optional
+from typing import Callable, List, Mapping, Optional
 
 
 def run(argv: List[str], cwd: Path, env: Optional[Mapping[str, str]] = None,
@@ -30,3 +30,49 @@ def _text(value) -> str:
     if value is None:
         return ""
     return value.decode("utf-8", "replace") if isinstance(value, bytes) else value
+
+
+def _open_in(path: Optional[Path]):
+    return subprocess.DEVNULL if path is None else open(str(path), "rb")
+
+
+def run_to_file(argv: List[str], cwd: Path, env: Optional[Mapping[str, str]],
+                stdout_path: Path, stdin_path: Optional[Path] = None,
+                on_start: Optional[Callable[[int], None]] = None) -> int:
+    """Run argv to completion, stdout+stderr appended to stdout_path.
+
+    Returns the exit code; a negative value means killed by that signal, 127 a
+    missing executable.
+    """
+    stdin = _open_in(stdin_path)
+    try:
+        with open(str(stdout_path), "ab") as out:
+            try:
+                child = subprocess.Popen(  # nosec B603
+                    argv, cwd=str(cwd), env=None if env is None else dict(env),
+                    stdin=stdin, stdout=out, stderr=subprocess.STDOUT)
+            except OSError as exc:
+                out.write(("cannot start %s: %s\n" % (argv[0] if argv else "?", exc)).encode("utf-8"))
+                return 127
+            if on_start is not None:
+                on_start(child.pid)
+            return child.wait()
+    finally:
+        if stdin is not subprocess.DEVNULL:
+            stdin.close()
+
+
+def spawn_detached(argv: List[str], cwd: Path, env: Optional[Mapping[str, str]],
+                   stdout_path: Path, stdin_path: Optional[Path] = None) -> int:
+    """Start argv in its own session and return its pid without waiting."""
+    stdin = _open_in(stdin_path)
+    try:
+        with open(str(stdout_path), "ab") as out:
+            child = subprocess.Popen(  # nosec B603
+                argv, cwd=str(cwd), env=None if env is None else dict(env),
+                stdin=stdin, stdout=out, stderr=subprocess.STDOUT,
+                start_new_session=True, close_fds=True)
+            return child.pid
+    finally:
+        if stdin is not subprocess.DEVNULL:
+            stdin.close()

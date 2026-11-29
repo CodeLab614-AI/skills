@@ -63,6 +63,60 @@ COMMANDS["check"] = (_configure_repo, _handle_check)
 COMMANDS["init"] = (_configure_repo, _handle_init)
 
 
+def _launch_args(parser):
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--task", type=int, default=None)
+    parser.add_argument("--role", required=True)
+    parser.add_argument("--tool", required=True)
+    parser.add_argument("--model", required=True)
+    parser.add_argument("--effort", default=None)
+    parser.add_argument("--cwd", required=True)
+    parser.add_argument("--prompt-file", required=True)
+
+
+def _handle_launch(args) -> dict:
+    from dataclasses import asdict
+
+    from agent_orchestrator_lib import launcher
+    spec = launcher.RunSpec(issue=args.issue, task=args.task, role=args.role, tool=args.tool,
+                            model=args.model, effort=args.effort, cwd=Path(args.cwd),
+                            prompt_file=Path(args.prompt_file))
+    if not spec.prompt_file.is_file():
+        raise BlockedError("bad_input", "Prompt file not found: %s" % args.prompt_file)
+    launcher.build_argv(spec, spec.prompt_file, "x", Path("x"))  # unknown tool refused before a slot is taken
+    record = launcher.launch(spec)
+    return {"ok": True, "run_id": record.run_id, "pid": record.pid, "output_path": record.output_path,
+            "record": asdict(record)}
+
+
+def _runs_args(parser):
+    _configure_repo(parser)
+    parser.add_argument("--issue", type=int, default=None)
+
+
+def _handle_runs(args) -> dict:
+    from dataclasses import asdict
+
+    from agent_orchestrator_lib import runs
+    return {"ok": True, "runs": [asdict(r) for r in runs.list_runs(Path(args.repo), args.issue)]}
+
+
+def _wait_args(parser):
+    parser.add_argument("--run-id", required=True)
+    _configure_repo(parser)
+
+
+def _handle_wait_run(args) -> dict:
+    from agent_orchestrator_lib import launcher
+    record = launcher.wait_run(Path(args.repo), args.run_id)
+    return {"ok": True, "run_id": record.run_id, "exit_code": record.exit_code}
+
+
+COMMANDS["launch"] = (_launch_args, _handle_launch)
+COMMANDS["runs"] = (_runs_args, _handle_runs)
+COMMANDS["_wait-run"] = (_wait_args, _handle_wait_run)  # internal: the detached waiter
+
+
 def _setup_io() -> None:
     """JSON is always UTF-8, whatever the locale."""
     for stream, errs in ((sys.stdout, "replace"), (sys.stdin, "strict")):

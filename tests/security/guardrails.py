@@ -20,7 +20,7 @@ ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
         "xml.etree.ElementTree zlib".split()
     ),
     "agent-orchestrator": frozenset(
-        "__future__ argparse collections dataclasses datetime json os pathlib re shlex "
+        "__future__ argparse collections dataclasses datetime fcntl json os pathlib re shlex "
         "sqlite3 subprocess sys time typing uuid".split()
     ),
 }
