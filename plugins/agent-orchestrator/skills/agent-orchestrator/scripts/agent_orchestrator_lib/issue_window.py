@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 from typing import Optional
 
-from . import paths
+from . import cli_registry, paths
 from .errors import BlockedError
 from .runs import now_iso
 
@@ -71,3 +71,30 @@ def done(repo: Path, issue: int, task: int, subissue: int) -> dict:
     data["done"] = items
     _write(_file(repo, issue), data)
     return data
+
+
+# ---- CLI subcommands ----
+
+def _window_args(parser):
+    parser.add_argument("action", choices=["start", "finish", "done"])
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--task", type=int, default=None)
+    parser.add_argument("--subissue", type=int, default=None)
+    parser.add_argument("--tool", default=None)
+    parser.add_argument("--session-id", default=None)
+    cli_registry.configure_repo(parser)
+
+
+def _handle_window(args) -> dict:
+    repo = Path(args.repo)
+    if args.action == "done":
+        if args.task is None or args.subissue is None:
+            raise BlockedError("bad_input", "issue-window done needs --task and --subissue.")
+        return {"ok": True, "window": done(repo, args.issue, args.task, args.subissue)}
+    if args.action == "start":
+        return {"ok": True, "window": start(repo, args.issue, args.tool, args.session_id)}
+    return {"ok": True, "window": finish(repo, args.issue)}
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "issue-window", _window_args, _handle_window)

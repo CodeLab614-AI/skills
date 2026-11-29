@@ -145,3 +145,24 @@ def test_orchestrator_posts_live_metrics_after_each_merge():
     text = _orch()
     assert "issue-window done" in text and "metrics --issue N --post" in text
     assert text.index("task-merge --issue") < text.index("issue-window done")
+
+
+ISOLATION = ("HOME=<tmp dir>", "GIT_CONFIG_GLOBAL=<tmp>/gitconfig", "GIT_CONFIG_NOSYSTEM=1")
+
+
+@pytest.mark.parametrize("name", REVIEWERS + WORKERS)
+def test_git_config_isolation_rule(name):
+    text = _text(TEMPLATES / "agents" / (name + ".md"))
+    for token in ISOLATION:
+        assert token in text, token
+    assert "--global" in text and "--system" in text
+    assert "local bare origin" in text
+
+
+def test_orchestrator_isolation_line_and_language_line():
+    text = _orch()
+    assert len(text) <= 9000
+    for token in ISOLATION:
+        assert token in text, token
+    assert "`T<task> <role>: <short text>`" in text
+    assert "Language: <the person's language>" in text

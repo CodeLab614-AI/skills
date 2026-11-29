@@ -2,10 +2,12 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from pathlib import Path
 from typing import Mapping, Optional
 
-from . import errors, paths
+from . import cli_registry, errors, paths
 from .errors import BlockedError
 
 TOOLS = ("claude", "codex", "antigravity", "opencode", "pi")
@@ -71,3 +73,42 @@ def render(tool: str, payload: Mapping, env: Mapping[str, str], cwd: Path) -> st
     else:
         out = {"context": context, "title": TITLE}
     return json.dumps(out, ensure_ascii=False)
+
+
+# ---- CLI subcommands ----
+
+def _session_start_args(parser):
+    parser.add_argument("--tool", default="")
+    parser.add_argument("--session-id", default=None)
+
+
+def _handle_session_start(args) -> dict:
+    """Hook entry: prints the tool's own JSON (not the CLI envelope); never fails the session."""
+    try:
+        from . import sessions
+
+        tool = args.tool
+        if tool not in TOOLS:
+            raise BlockedError("unknown_tool", "Unknown tool: %s" % tool)
+        env = dict(os.environ)
+        payload: dict = {}
+        if env.get("AGENT_ORCHESTRATOR_ROLE") != "worker" and tool in ("claude", "codex", "antigravity"):
+            data = json.loads(sys.stdin.read())
+            if not isinstance(data, dict):
+                raise ValueError("the hook payload is not a JSON object")
+            payload = data
+        cwd = Path(payload["cwd"]) if isinstance(payload.get("cwd"), str) and payload["cwd"] else Path.cwd()
+        text = render(tool, payload, env, cwd)
+        if text:
+            try:
+                sessions.record_start(tool, session_id_of(tool, payload, args.session_id), cwd)
+            except Exception as exc:  # noqa: BLE001 - the chat still starts as the Orchestrator
+                errors.log_error("session-start", exc)
+            sys.stdout.write(text + "\n")
+    except BaseException as exc:  # noqa: BLE001 - a hook must never break the session
+        errors.log_error("session-start", exc)
+    raise SystemExit(0)
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "session-start", _session_start_args, _handle_session_start)

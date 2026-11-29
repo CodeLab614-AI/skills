@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional
 
-from . import errors, hooks, paths
+from . import cli_registry, errors, hooks, paths
 
 # template folder -> destination under .agents/
 _MAP = (("agents", "agents"), ("workflows", "workflows"))
@@ -44,3 +44,16 @@ def init(repo: Path, templates_root: Optional[Path] = None) -> InitResult:
     except Exception as exc:  # noqa: BLE001 - the templates are already in place
         errors.log_error("init-hook", exc)
     return result
+
+
+# ---- CLI subcommands ----
+
+def _handle_init(args) -> dict:
+    result = init(Path(args.repo))
+    return {"ok": True, "created": [str(p) for p in result.created],
+            "kept": [str(p) for p in result.kept], "hook": result.hook,
+            "hook_path": str(result.hook_path) if result.hook_path else None}
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "init", cli_registry.configure_repo, _handle_init)

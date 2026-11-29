@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import List
 
-from . import proc
+from . import cli_registry, proc
 
 TESTED_GIT = "2.52.0"
 TESTED_GH = "2.98.0"
@@ -81,3 +81,13 @@ def check_requirements(repo: Path) -> List[Check]:
 def run_check(repo: Path) -> dict:
     items = check_requirements(repo)
     return {"ok": all(c.ok for c in items), "checks": [asdict(c) for c in items]}
+
+
+# ---- CLI subcommands ----
+
+def _handle_check(args) -> dict:
+    return run_check(Path(args.repo))
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "check", cli_registry.configure_repo, _handle_check)

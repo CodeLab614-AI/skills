@@ -15,11 +15,12 @@ import json
 import os
 import re
 import shlex
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Tuple
 
-from . import errors, hooks, proc
+from . import cli_registry, errors, hooks, proc
 
 TOOLS = ("claude", "codex", "antigravity", "opencode", "pi")
 MAX_DEPTH = 3
@@ -618,3 +619,27 @@ def render(tool: str, verdict: Verdict) -> str:
     else:  # opencode and pi adapters read this and throw / block themselves
         out = {"block": True, "reason": verdict.reason}
     return json.dumps(out, ensure_ascii=False)
+
+
+# ---- CLI subcommands ----
+
+def _guard_args(parser):
+    parser.add_argument("--tool", default="")
+
+
+def _handle_guard(args) -> dict:
+    """Hook entry: prints the tool's deny output (nothing when allowed); never fails the command."""
+    try:
+        data = json.loads(sys.stdin.read())
+        found = payload_command(args.tool, data, Path.cwd())
+        if found is not None:
+            text = render(args.tool, check_command(found[0], found[1]))
+            if text:
+                sys.stdout.write(text + "\n")
+    except BaseException as exc:  # noqa: BLE001 - a guard must never break the session
+        errors.log_error("guard", exc)
+    raise SystemExit(0)
+
+
+def register(commands: dict) -> None:
+    cli_registry.add(commands, "guard", _guard_args, _handle_guard)
