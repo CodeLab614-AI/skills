@@ -45,7 +45,7 @@ codex plugin add agent-orchestrator@codelab614-skills
 git clone https://github.com/CodeLab614-AI/skills ~/.agent-orchestrator/src
 ```
 
-OpenCode, pi and Antigravity have a last step each, and every command is verified from a local path only (2026-11-29); GitHub installs are pending acceptance (T12). Everything, including uninstall, is in [docs/agent-orchestrator.md](docs/agent-orchestrator.md).
+OpenCode, pi and Antigravity each require one additional step. All five installation methods were verified from the GitHub acceptance branch on 2026-11-29 (T12). Everything, including uninstall, is in [docs/agent-orchestrator.md](docs/agent-orchestrator.md).
 
 ### Requirements
 
@@ -117,7 +117,7 @@ codex plugin add agent-orchestrator@codelab614-skills
 git clone https://github.com/CodeLab614-AI/skills ~/.agent-orchestrator/src
 ```
 
-OpenCode, pi y Antigravity tienen un último paso cada uno, y todos los comandos están verificados solo desde una ruta local (2026-11-29); las instalaciones desde GitHub están pendientes de verificar en la aceptación (T12). Todo, incluida la desinstalación, está en [docs/agent-orchestrator.md](docs/agent-orchestrator.md).
+OpenCode, pi y Antigravity requieren un paso adicional cada uno. Los cinco métodos de instalación se probaron desde la rama de aceptación en GitHub el 2026-11-29 (T12). Todo, incluida la desinstalación, está en [docs/agent-orchestrator.md](docs/agent-orchestrator.md).
 
 ### Requisitos
 

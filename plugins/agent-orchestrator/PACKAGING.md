@@ -22,15 +22,15 @@ Claude Code does not read Codex's hooks file and Codex does not read Claude's: e
 
 ## Install and uninstall
 
-| Tool | Install (tested from a local path) | Uninstall | Leftovers found after uninstall |
+| Tool | Install | Uninstall | Leftovers found after uninstall |
 |---|---|---|---|
-| Claude Code | `claude plugin marketplace add <repo>` then `claude plugin install agent-orchestrator@codelab614-skills` (scope user by default) | `claude plugin uninstall agent-orchestrator@codelab614-skills` and `claude plugin marketplace remove codelab614-skills` | none |
+| Claude Code | `claude plugin marketplace add <repo>` then `claude plugin install agent-orchestrator@codelab614-skills` (scope user by default) | `claude plugin uninstall agent-orchestrator@codelab614-skills` and `claude plugin marketplace remove codelab614-skills` | The installed version directory may remain under `~/.claude/plugins/cache/codelab614-skills/agent-orchestrator/`. |
 | Codex | `codex plugin marketplace add <repo>` then `codex plugin add agent-orchestrator@codelab614-skills` | `codex plugin remove agent-orchestrator@codelab614-skills` and `codex plugin marketplace remove codelab614-skills` | the hook approvals (`[hooks.state."agent-orchestrator@codelab614-skills:…"]` in `~/.codex/config.toml`) and `~/.codex/plugins/cache/codelab614-skills/` stay: remove them by hand |
 | OpenCode | a single file `~/.config/opencode/plugins/agent-orchestrator.js` (a symlink to `opencode/agent-orchestrator.js` works) | delete that file | none |
 | pi | `pi install <plugin folder>` | `pi remove <plugin folder>` | none |
 | Antigravity | `agy plugin install <plugin folder>` (copies the whole folder to `~/.gemini/config/plugins/agent-orchestrator/`) | `agy plugin uninstall agent-orchestrator` | empty `~/.gemini/antigravity-cli/plugin_data/agent-orchestrator/` and an empty `~/.gemini/config/import_manifest.json` |
 
-Not verified yet (needs the branch on GitHub, task T12): installing from `CodeLab614-AI/skills` instead of a local path.
+T12 verified all five installation methods from the acceptance branch in `CodeLab614-AI/skills` on 2026-11-29. The default-branch commands in the usage guide apply after the PR is merged.
 
 ### OpenCode 2.0.10: what did NOT work
 

@@ -40,7 +40,7 @@ Antes de la primera tarea el Orquestador comprueba cada requisito (`check`) y, s
 
 ## Instalación
 
-Las cinco instalaciones se **verificaron el 2026-11-29 desde una ruta local** (una copia del repo en la misma máquina). Lo que falta es probarlas **desde GitHub**: ese paso está marcado como «pendiente de verificar en la aceptación, T12» en cada herramienta.
+El 2026-11-29 se verificaron los cinco métodos de instalación desde la rama de aceptación en GitHub (T12). Los comandos de esta guía usan la rama predeterminada, que tendrá el plugin cuando se integre el PR.
 
 ### Claude Code y Codex (desde el marketplace de GitHub de este repo)
 
@@ -51,7 +51,7 @@ claude plugin marketplace add CodeLab614-AI/skills
 claude plugin install agent-orchestrator@codelab614-skills
 ```
 
-Verificado desde ruta local el 2026-11-29; desde GitHub: pendiente de verificar en la aceptación, T12. La instalación es de alcance usuario por defecto y no pide aprobación.
+La instalación es de alcance usuario por defecto y no pide aprobación.
 
 Codex:
 
@@ -60,7 +60,7 @@ codex plugin marketplace add CodeLab614-AI/skills
 codex plugin add agent-orchestrator@codelab614-skills
 ```
 
-Verificado desde ruta local el 2026-11-29; desde GitHub: pendiente de verificar en la aceptación, T12. Después abre Codex: verás «Hooks need review» (el plugin trae 2 hooks). Entra a esa pantalla y pulsa `t` (confiar en todos). Cada hook muestra un mensaje que empieza con `agent-orchestrator:`, así sabes cuáles son. Sin esa aprobación Codex **no ejecuta** los hooks (ni siquiera `codex exec` lo avisa). **Codex vuelve a pedir la aprobación después de cada actualización del plugin.**
+Después de instalar, abre Codex y revisa el panel «Hooks need review». Identifica los dos hooks cuyos mensajes empiezan por `agent-orchestrator:` y apruébalos. Puedes pulsar `t` si son los únicos pendientes, porque esa tecla aprueba todos los que quedan por revisar. Codex ejecuta los hooks aprobados y puede pedir otra revisión al actualizar el plugin.
 
 ### OpenCode, pi y Antigravity (clonando el repo una vez)
 
@@ -70,7 +70,7 @@ Estas tres herramientas no tienen un marketplace que sirva para este plugin. Clo
 git clone https://github.com/CodeLab614-AI/skills ~/.agent-orchestrator/src
 ```
 
-Y luego, según la herramienta (los tres comandos se verificaron desde ruta local el 2026-11-29; el clon desde GitHub: pendiente de verificar en la aceptación, T12):
+Completa el paso de tu herramienta.
 
 - **OpenCode**: un enlace simbólico (symlink) al archivo único del plugin dentro de la carpeta de plugins de OpenCode.
 
@@ -103,8 +103,8 @@ Y luego, según la herramienta (los tres comandos se verificaron desde ruta loca
 
 | Herramienta | Comando | Qué queda después |
 |---|---|---|
-| Claude Code | `claude plugin uninstall agent-orchestrator@codelab614-skills` y `claude plugin marketplace remove codelab614-skills` | Nada |
-| Codex | `codex plugin remove agent-orchestrator@codelab614-skills` y `codex plugin marketplace remove codelab614-skills` | Quedan las aprobaciones de hooks (secciones `[hooks.state."agent-orchestrator@codelab614-skills:…"]` en `~/.codex/config.toml`) y la carpeta `~/.codex/plugins/cache/codelab614-skills/`: bórralas a mano |
+| Claude Code | `claude plugin uninstall agent-orchestrator@codelab614-skills` y `claude plugin marketplace remove codelab614-skills` | La versión instalada puede quedar en `~/.claude/plugins/cache/codelab614-skills/agent-orchestrator/`. Borra solo la carpeta de la versión que retiraste. |
+| Codex | `codex plugin remove agent-orchestrator@codelab614-skills` y `codex plugin marketplace remove codelab614-skills` | Quedan las aprobaciones de hooks (secciones `[hooks.state."agent-orchestrator@codelab614-skills:…"]` en `~/.codex/config.toml`) y puede quedar vacía `~/.codex/plugins/cache/codelab614-skills/`. Quita solo las aprobaciones de este plugin y la carpeta si está vacía |
 | OpenCode | Borra el archivo `~/.config/opencode/plugins/agent-orchestrator.js` (el symlink) | Nada |
 | pi | `pi remove ~/.agent-orchestrator/src/plugins/agent-orchestrator` | Nada |
 | Antigravity | `agy plugin uninstall agent-orchestrator` | Quedan vacíos `~/.gemini/antigravity-cli/plugin_data/agent-orchestrator/` y `~/.gemini/config/import_manifest.json`: bórralos si quieres |

@@ -75,10 +75,11 @@ def test_guide_has_install_and_uninstall_commands():
         assert cmd in guide, cmd
 
 
-def test_guide_marks_verified_and_pending():
+def test_guide_records_verified_github_installations():
     guide = _guide()
     assert "2026-11-29" in guide
-    assert "pendiente de verificar en la aceptación, T12" in guide
+    assert "desde la rama de aceptación en GitHub" in guide
+    assert "pendiente de verificar en la aceptación, T12" not in guide
     assert "Hooks need review" in guide
     assert "agent-orchestrator:" in guide
 
