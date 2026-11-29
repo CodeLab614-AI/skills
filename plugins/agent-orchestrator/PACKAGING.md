@@ -68,7 +68,7 @@ Antigravity also fires SessionStart in `agy --print` workers: the worker marker 
 |---|---|---|---|
 | Claude Code | `PreToolUse`, matcher `Bash` | `tool_input.command` | `{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": …}}` |
 | Codex | `PreToolUse`, matcher `Bash` (tool name seen: `Bash`) | `tool_input.command` | same as Claude Code; Codex reports «Command blocked by PreToolUse hook: …» |
-| OpenCode | `ctx.tool.hook("execute.before", …)` (tool name seen: `shell`) | `event.args.command` | throw an `Error(reason)` |
+| OpenCode | `ctx.tool.hook("execute.before", …)` (tool name seen: `shell`) | `event.input.command` | throw an `Error(reason)` |
 | pi | `pi.on("tool_call", …)` (tool name `bash`) | `event.input.command` | return `{block: true, reason}` |
 | Antigravity | `PreToolUse`, matcher `run_command` | `toolCall.args.CommandLine` | `{"decision": "deny", "reason": …}` |
 

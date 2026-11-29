@@ -209,7 +209,7 @@ def test_json_adapters_have_pre_command_hook(rel, token, tool, event, matcher):
 def test_opencode_adapter_static():
     text = (PLUGIN / "opencode" / "agent-orchestrator.js").read_text(encoding="utf-8")
     assert 'ctx.tool.hook("execute.before"' in text and '"shell"' in text
-    assert "event.args" in text and "throw new Error" in text and '"guard"' in text
+    assert "event.input" in text and "throw new Error" in text and '"guard"' in text
     assert "session-start" in text and "shell: true" not in text and "execSync(" not in text
 
 
@@ -243,9 +243,9 @@ await mod.default.setup(ctx);
 const run = async (event) => { try { await hooks['execute.before'](event); return 'allowed'; } catch (e) { return e.message; } };
 console.log(JSON.stringify({
   names: Object.keys(hooks),
-  deny: await run({ tool: 'shell', args: { command: 'git push origin main' } }),
-  quoted: await run({ tool: 'shell', args: { command: "echo 'git push origin main'" } }),
-  other: await run({ tool: 'read', args: { command: 'git push origin main' } }),
+  deny: await run({ tool: 'shell', input: { command: 'git push origin main' } }),
+  quoted: await run({ tool: 'shell', input: { command: "echo 'git push origin main'" } }),
+  other: await run({ tool: 'read', input: { command: 'git push origin main' } }),
 }));
 """
 

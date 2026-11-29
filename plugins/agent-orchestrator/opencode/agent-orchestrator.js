@@ -38,10 +38,10 @@ export default {
     // The guard applies to the Orchestrator and to workers alike.
     await ctx.tool.hook("execute.before", async (event) => {
       if (event.tool !== "shell") return;
-      const args = event.args || {};
-      const command = typeof args.command === "string" ? args.command : "";
+      const input = event.input || {};
+      const command = typeof input.command === "string" ? input.command : "";
       if (!command) return;
-      const reason = guardReason("opencode", command, args.workdir || args.cwd || process.cwd());
+      const reason = guardReason("opencode", command, input.workdir || input.cwd || process.cwd());
       if (reason) throw new Error(reason);
     });
     if (isWorker()) return; // workers cost no process
