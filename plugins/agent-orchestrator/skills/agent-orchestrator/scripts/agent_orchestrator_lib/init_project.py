@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import List, Optional
 
-from . import paths
+from . import errors, hooks, paths
 
 # template folder -> destination under .agents/
 _MAP = (("agents", "agents"), ("workflows", "workflows"))
@@ -15,6 +15,8 @@ _MAP = (("agents", "agents"), ("workflows", "workflows"))
 class InitResult:
     created: List[Path] = field(default_factory=list)
     kept: List[Path] = field(default_factory=list)
+    hook: str = "skipped"  # pre-push hook: installed | chained | kept | updated | skipped
+    hook_path: Optional[Path] = None
 
 
 def init(repo: Path, templates_root: Optional[Path] = None) -> InitResult:
@@ -36,4 +38,9 @@ def init(repo: Path, templates_root: Optional[Path] = None) -> InitResult:
                 result.created.append(dest)
             except FileExistsError:
                 result.kept.append(dest)
+    try:
+        installed = hooks.install_pre_push(repo)
+        result.hook, result.hook_path = installed.status, installed.path
+    except Exception as exc:  # noqa: BLE001 - the templates are already in place
+        errors.log_error("init-hook", exc)
     return result

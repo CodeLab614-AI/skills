@@ -21,9 +21,29 @@ function sessionStart(sessionID) {
   }
 }
 
+// Pre-command guard: asks the CLI whether a shell command may run. Allows on any failure.
+function guardReason(tool, command, cwd) {
+  try {
+    const input = JSON.stringify({ command, cwd });
+    const out = execFileSync("python3", [CLI, "guard", "--tool", tool], { encoding: "utf8", input, timeout: 15000 }).trim();
+    return out ? JSON.parse(out).reason || null : null;
+  } catch {
+    return null;
+  }
+}
+
 export default {
   id: "agent-orchestrator",
   async setup(ctx) {
+    // The guard applies to the Orchestrator and to workers alike.
+    await ctx.tool.hook("execute.before", async (event) => {
+      if (event.tool !== "shell") return;
+      const args = event.args || {};
+      const command = typeof args.command === "string" ? args.command : "";
+      if (!command) return;
+      const reason = guardReason("opencode", command, args.workdir || args.cwd || process.cwd());
+      if (reason) throw new Error(reason);
+    });
     if (isWorker()) return; // workers cost no process
     const started = new Map(); // sessionID -> {context, title} | null
     await ctx.session.hook("context", async (event) => {

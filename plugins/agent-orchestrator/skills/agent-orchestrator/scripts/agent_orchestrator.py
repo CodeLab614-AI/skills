@@ -56,7 +56,8 @@ def _handle_init(args) -> dict:
 
     result = init_project.init(Path(args.repo))
     return {"ok": True, "created": [str(p) for p in result.created],
-            "kept": [str(p) for p in result.kept]}
+            "kept": [str(p) for p in result.kept], "hook": result.hook,
+            "hook_path": str(result.hook_path) if result.hook_path else None}
 
 
 COMMANDS["check"] = (_configure_repo, _handle_check)
@@ -203,6 +204,29 @@ def _handle_session_start(args) -> dict:
 
 
 COMMANDS["session-start"] = (_session_start_args, _handle_session_start)
+
+
+def _guard_args(parser):
+    parser.add_argument("--tool", default="")
+
+
+def _handle_guard(args) -> dict:
+    """Hook entry: prints the tool's deny output (nothing when allowed); never fails the command."""
+    try:
+        from agent_orchestrator_lib import guard
+
+        data = json.loads(sys.stdin.read())
+        found = guard.payload_command(args.tool, data, Path.cwd())
+        if found is not None:
+            text = guard.render(args.tool, guard.check_command(found[0], found[1]))
+            if text:
+                sys.stdout.write(text + "\n")
+    except BaseException as exc:  # noqa: BLE001 - a guard must never break the session
+        errors.log_error("guard", exc)
+    raise SystemExit(0)
+
+
+COMMANDS["guard"] = (_guard_args, _handle_guard)
 
 
 def _setup_io() -> None:
