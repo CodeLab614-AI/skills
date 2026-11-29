@@ -44,7 +44,11 @@ class TestDocs:
 
     def test_docs_dir_has_only_usage_markdown(self):
         files = [p for p in (ROOT / "docs").iterdir() if p.is_file()]
-        assert sorted(p.name for p in files) == ["explain-changes.md", "teach-me.md"]
+        assert sorted(p.name for p in files) == [
+            "agent-orchestrator.md",
+            "explain-changes.md",
+            "teach-me.md",
+        ]
 
     def test_every_block_code_is_documented(self):
         text = DOC.read_text(encoding="utf-8")

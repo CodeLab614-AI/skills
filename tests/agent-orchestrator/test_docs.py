@@ -148,6 +148,11 @@ def test_install_is_idempotent():
     assert "si ya existe `~/.agent-orchestrator/src`" in guide
 
 
+def test_packaging_records_approved_opencode_installation():
+    assert "Open decision: ship an npm package" not in PACKAGING
+    assert "Install OpenCode by linking the single plugin file" in PACKAGING
+
+
 def test_antigravity_note_is_precise():
     guide = _guide()
     assert "agy 1.5.1" in guide

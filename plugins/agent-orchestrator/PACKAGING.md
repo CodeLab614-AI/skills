@@ -38,7 +38,8 @@ Not verified yet (needs the branch on GitHub, task T12): installing from `CodeLa
   `package.json` at the repository root and ignores the `::path:` selector.
 - A local folder in the `plugins` array of `opencode.json` (absolute path or `file://`) is skipped silently (no log line).
 - A folder (or a symlink to a folder) inside `~/.config/opencode/plugins/` is not loaded; only single files are.
-- Open decision: ship an npm package with `package.json` at its root, or install by linking the single file.
+- Install OpenCode by linking the single plugin file, `opencode/agent-orchestrator.js`, into
+  `~/.config/opencode/plugins/` as shown in the [usage guide](../../docs/agent-orchestrator.md).
 
 ## Approval and trust
 
