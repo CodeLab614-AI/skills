@@ -14,6 +14,7 @@ A collection of agent skills, installable with the [`skills`](https://github.com
 |---|---|
 | `explain-changes` | Tells you in under two minutes what the AI did on your current Git branch (the few things that matter and which project rules seem not to be met) and writes a short report plus an HTML report with the code. Read-only. Usage guide: [docs/explain-changes.md](docs/explain-changes.md) |
 | `teach-me` | Researches a library, framework or tool from a URL (docs, website, public code) and teaches it like a professor who already prepared the subject: an ordered syllabus, step by step lessons, doubts answered from saved sources and graded exams. You pick one of four modes: know what it is (with verified competitors), the same plus how it is built, study how to use it, or study how to use it and how it is built. Everything is saved as Markdown in `~/.teach-me/`. Usage guide: [docs/teach-me.md](docs/teach-me.md) |
+| `agent-orchestrator` | A **plugin** (not a skill) that turns the chat you open by hand into the Orchestrator: it works by issue, gives each task to a worker and each worker an independent reviewer (at most 5 agents at once), opens the PR (never merges, never pushes to `main`) and publishes the real metrics in the issue. For Claude Code, Codex, OpenCode, pi and Antigravity. Usage guide: [docs/agent-orchestrator.md](docs/agent-orchestrator.md) |
 
 ### Install
 
@@ -26,6 +27,25 @@ npx skills add CodeLab614-AI/skills --all                    # install every ski
 ```
 
 Only the folder `skills/<name>/` is installed. Tests, docs and CI stay in this repository.
+
+### Plugin: agent-orchestrator
+
+`agent-orchestrator` is distributed as a plugin, **not** through skills.sh: skills.sh only copies files and cannot activate hooks, so installing it that way does nothing. Install it with each tool:
+
+```bash
+# Claude Code
+claude plugin marketplace add CodeLab614-AI/skills
+claude plugin install agent-orchestrator@codelab614-skills
+
+# Codex (then approve the 2 hooks once: "Hooks need review", press t)
+codex plugin marketplace add CodeLab614-AI/skills
+codex plugin add agent-orchestrator@codelab614-skills
+
+# OpenCode, pi and Antigravity: clone once, then link or install from the clone
+git clone https://github.com/CodeLab614-AI/skills ~/.agent-orchestrator/src
+```
+
+OpenCode, pi and Antigravity have a last step each, and every command is verified from a local path only (2026-11-29); GitHub installs are pending acceptance (T12). Everything, including uninstall, is in [docs/agent-orchestrator.md](docs/agent-orchestrator.md).
 
 ### Requirements
 
@@ -66,6 +86,7 @@ Colección de skills para agentes, instalables con la CLI [`skills`](https://git
 |---|---|
 | `explain-changes` | Te cuenta en menos de 2 minutos qué hizo la IA en tu rama de Git (las pocas cosas que importan y qué reglas del proyecto parecen no cumplirse) y escribe un reporte corto y otro en HTML con el código. Solo lectura. Guía de uso: [docs/explain-changes.md](docs/explain-changes.md) |
 | `teach-me` | Investiga una librería, framework o herramienta a partir de una URL (documentación, sitio, código público) y te la enseña como un profesor que ya preparó la materia: temario ordenado, lecciones paso a paso, dudas respondidas con fuentes guardadas y exámenes calificados. Eliges uno de cuatro modos: saber qué es (con competidores verificados), lo mismo más cómo está construida, estudiar cómo se usa, o estudiar cómo se usa y cómo está construida. Todo se guarda en Markdown en `~/.teach-me/`. Guía de uso: [docs/teach-me.md](docs/teach-me.md) |
+| `agent-orchestrator` | Un **plugin** (no una skill) que convierte el chat que abres a mano en el Orquestador: trabaja por issue, da cada tarea a un worker y a cada worker un revisor independiente (máximo 5 agentes a la vez), abre el PR (nunca fusiona ni sube a `main`) y publica las métricas reales en el issue. Para Claude Code, Codex, OpenCode, pi y Antigravity. Guía de uso: [docs/agent-orchestrator.md](docs/agent-orchestrator.md) |
 
 ### Instalación
 
@@ -78,6 +99,25 @@ npx skills add CodeLab614-AI/skills --all                    # instala todas las
 ```
 
 Solo se instala la carpeta `skills/<nombre>/`. Las pruebas, la documentación y el CI se quedan en este repositorio.
+
+### Plugin: agent-orchestrator
+
+`agent-orchestrator` se distribuye como plugin, **no** por skills.sh: skills.sh solo copia archivos y no puede activar hooks, así que instalarlo así no hace nada. Instálalo con cada herramienta:
+
+```bash
+# Claude Code
+claude plugin marketplace add CodeLab614-AI/skills
+claude plugin install agent-orchestrator@codelab614-skills
+
+# Codex (luego aprueba los 2 hooks una vez: "Hooks need review", pulsa t)
+codex plugin marketplace add CodeLab614-AI/skills
+codex plugin add agent-orchestrator@codelab614-skills
+
+# OpenCode, pi y Antigravity: clona una vez y enlaza o instala desde el clon
+git clone https://github.com/CodeLab614-AI/skills ~/.agent-orchestrator/src
+```
+
+OpenCode, pi y Antigravity tienen un último paso cada uno, y todos los comandos están verificados solo desde una ruta local (2026-11-29); las instalaciones desde GitHub están pendientes de verificar en la aceptación (T12). Todo, incluida la desinstalación, está en [docs/agent-orchestrator.md](docs/agent-orchestrator.md).
 
 ### Requisitos
 

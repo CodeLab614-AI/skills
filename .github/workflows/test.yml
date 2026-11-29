@@ -56,6 +56,8 @@ jobs:
         run: python3 -m pytest tests/explain-changes -v
       - name: Run teach-me tests
         run: python3 -m pytest tests/teach-me -v
+      - name: Run agent-orchestrator tests
+        run: python3 -m pytest tests/agent-orchestrator -v
       - name: Fail if tests tried to reach the network
         shell: bash
         run: test ! -s "$SKILLS_OFFLINE_LOG" || { cat "$SKILLS_OFFLINE_LOG"; exit 1; }

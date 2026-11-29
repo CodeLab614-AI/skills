@@ -93,8 +93,8 @@ The probe matched the text `git push origin main` anywhere and therefore also bl
 ## Other findings
 
 - The person's Engram rule «la IA nunca hace git push» (fc7738bb) made a Claude Code session refuse the push before the
-  hook ran. The Orchestrator needs that rule updated for this flow (decided in the issue: it may push only the issue
-  branch).
+  hook ran. It was updated on 2026-11-29 and now reads: the AI only pushes its issue branch and opens the PR; it never
+  pushes to `main` nor integrates; the person integrates.
 - Opening Codex in a folder for the first time adds `[projects."<folder>"] trust_level = "trusted"` when the person
   accepts; that is the person's choice, not the plugin's.
 
