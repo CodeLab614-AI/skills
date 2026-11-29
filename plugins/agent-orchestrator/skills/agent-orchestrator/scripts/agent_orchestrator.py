@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,6 +15,30 @@ from agent_orchestrator_lib.errors import BlockedError  # noqa: E402
 
 # name -> (configure(subparser), handler(args) -> dict). Later tasks add entries.
 COMMANDS: dict = {}
+
+
+def _task_args(parser, with_message=False):
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--task", type=int, required=True)
+    parser.add_argument("--branch", required=True)
+    if with_message:
+        parser.add_argument("--message", required=True)
+
+
+def _task_start(args):
+    from agent_orchestrator_lib import worktrees
+    path = worktrees.task_start(Path.cwd(), args.branch, args.issue, args.task)
+    return {"ok": True, "worktree": str(path), "branch": "agent/%d-%d" % (args.issue, args.task)}
+
+
+def _task_merge(args):
+    from agent_orchestrator_lib import worktrees
+    sha = worktrees.task_merge(Path.cwd(), args.branch, args.issue, args.task, args.message)
+    return {"ok": True, "merge_commit": sha}
+
+
+COMMANDS["task-start"] = (_task_args, _task_start)
+COMMANDS["task-merge"] = (lambda p: _task_args(p, True), _task_merge)
 
 
 def _setup_io() -> None:
