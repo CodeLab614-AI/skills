@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import re
 from pathlib import Path
 from typing import List, Optional, Tuple
 
@@ -100,6 +101,45 @@ def _row(role, tool, default_model, task, events, table, start, window=None):
     return row, intervals
 
 
+SUBAGENT_ROLE = "subagente"
+# Convention the Orchestrator follows when it launches an in-session subagent:
+# description = "T<task> <role>: <short text>", <role> being an agent-*.md role name
+# without the "agent-" prefix (code-worker, code-reviewer, docs-worker, ...).
+_SUB_DESC = re.compile(r"^T(\d+)\s+((?:code|docs|e2e|unit-test)-(?:worker|reviewer))\b")
+
+
+def parse_subagent(description: str) -> Tuple[str, Optional[int]]:
+    """(role, task) from a subagent description; («subagente», None) if it does not follow the convention."""
+    match = _SUB_DESC.match((description or "").strip())
+    if not match:
+        return SUBAGENT_ROLE, None
+    return "agent-" + match.group(2), int(match.group(1))
+
+
+def _subagent_rows(session_id, home, table, win):
+    """One row per in-session subagent with agent events inside the window (Claude Code only).
+    Review rounds = human turns the subagent received (its first prompt plus every resumption)."""
+    rows, intervals = [], []
+    lo, hi = win
+    try:
+        logs = claude.read_subagents(session_id or "", home)
+    except Exception as exc:  # noqa: BLE001
+        errors.log_error("report.read.subagents", exc)
+        return rows, intervals
+    for log in logs:
+        inside = [e for e in log.events if e.kind == "agent" and e.usage is not None
+                  and (lo is None or e.ts >= lo) and (hi is None or e.ts <= hi)]
+        if not inside:
+            continue
+        role, task = parse_subagent(log.description)
+        first = min(e.ts for e in log.events)
+        row, ivs = _row(role, "claude", log.model, task, log.events, table, first, win)
+        row.rounds = sum(1 for e in log.events if e.kind == "human") or None
+        rows.append(row)
+        intervals += ivs
+    return rows, intervals
+
+
 def build(repo: Path, issue: int, home: Path, table: prices.PriceTable) -> Tuple[List[AgentRow], Totals]:
     rows: List[AgentRow] = []
     all_intervals = []
@@ -111,6 +151,10 @@ def build(repo: Path, issue: int, home: Path, table: prices.PriceTable) -> Tuple
         row, ivs = _row("Orquestador", tool, None, None, events, table, None, win)
         rows.append(row)
         all_intervals += ivs
+        if tool == "claude":
+            sub_rows, sub_ivs = _subagent_rows(window.get("session_id"), home, table, win)
+            rows += sub_rows
+            all_intervals += sub_ivs
     records = runs.list_runs(repo, issue)
     counts: dict = {}
     for rec in records:

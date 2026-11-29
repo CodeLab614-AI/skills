@@ -172,3 +172,46 @@ def test_claude_reader_cache_breakdown_5m_1h(tmp_path):
     assert events[0].usage.cache_write == 500 and events[0].usage.cache_write_1h == 300
     # no breakdown: everything is 5m, so the 1h part is unknown/absent
     assert events[1].usage.cache_write == 40 and events[1].usage.cache_write_1h is None
+
+
+def _sub(tmp_path, session, agent_id, description, lines, model="sonnet"):
+    folder = tmp_path / ".claude/projects/-some-proj" / session / "subagents"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ("agent-%s.jsonl" % agent_id)).write_text(
+        "\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    (folder / ("agent-%s.meta.json" % agent_id)).write_text(
+        json.dumps({"agentType": "general-purpose", "description": description, "model": model,
+                    "effort": "medium", "finished": True}), encoding="utf-8")
+
+
+def _sub_lines(t0="2026-01-01T10:00:00.000Z", t1="2026-01-01T10:00:05.000Z"):
+    return [
+        {"type": "user", "timestamp": t0, "message": {"role": "user", "content": "do it"}},
+        {"type": "assistant", "timestamp": t1, "message": {"id": "m1", "model": "claude-test-1", "usage": {
+            "input_tokens": 1, "output_tokens": 2, "cache_read_input_tokens": 3, "cache_creation_input_tokens": 4}}},
+        {"type": "assistant", "timestamp": t1, "message": {"id": "m1", "model": "claude-test-1", "usage": {
+            "input_tokens": 1, "output_tokens": 2, "cache_read_input_tokens": 3, "cache_creation_input_tokens": 4}}},
+    ]
+
+
+def test_claude_read_subagents(tmp_path):
+    _sub(tmp_path, SID, "aaa", "T3 code-worker: algo", _sub_lines())
+    subs = claude.read_subagents(SID, tmp_path)
+    assert len(subs) == 1
+    s = subs[0]
+    assert (s.agent_id, s.description, s.model) == ("aaa", "T3 code-worker: algo", "sonnet")
+    assert _kinds(s.events) == ["human", "agent"]  # dedup by message.id
+
+
+def test_claude_read_subagents_none_and_unsafe(tmp_path):
+    assert claude.read_subagents(SID, tmp_path) == []
+    assert claude.read_subagents("../x", tmp_path) == []
+
+
+def test_parse_subagent_description():
+    from agent_orchestrator_lib import report
+    assert report.parse_subagent("T3 code-worker: hola") == ("agent-code-worker", 3)
+    assert report.parse_subagent("T12 code-reviewer: x") == ("agent-code-reviewer", 12)
+    assert report.parse_subagent("T7 worker: x") == ("subagente", None)
+    assert report.parse_subagent("algo suelto") == ("subagente", None)
+    assert report.parse_subagent("") == ("subagente", None)

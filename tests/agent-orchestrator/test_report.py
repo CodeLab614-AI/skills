@@ -114,3 +114,50 @@ def test_report_snapshot():
         "- Costo total: $1.5123 (incompleto: hay agentes sin precio o sin datos)\n\n"
         "_Costo calculado con precios del 2026-11-28; con suscripción equivale a precio de API._\n")
     assert report.render(8, rows, totals) == expected
+
+
+def _sub_files(home, session, agent_id, description, lines):
+    folder = home.home / ".claude/projects/p" / session / "subagents"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / ("agent-%s.jsonl" % agent_id)).write_text(
+        "\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    (folder / ("agent-%s.meta.json" % agent_id)).write_text(
+        json.dumps({"description": description, "model": "sonnet"}), encoding="utf-8")
+
+
+def _turn(t0, t1, mid, prompt="go"):
+    usage = {"input_tokens": 10, "output_tokens": 20, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0}
+    return [{"type": "user", "timestamp": t0, "message": {"role": "user", "content": prompt}},
+            {"type": "assistant", "timestamp": t1,
+             "message": {"id": mid, "model": "claude-test-1", "usage": usage}}]
+
+
+def test_subagent_rows_in_report(home, tmp_path):
+    repo = make_repo(tmp_path)
+    issue_window.start(repo, 8, "claude", "orq-1")
+    win = issue_window.read(repo, 8)
+    # window opens now; subagent events must fall after it
+    base = datetime.fromisoformat(win["started_at"])
+    def iso(sec):
+        return datetime.fromtimestamp(base.timestamp() + sec, tz=timezone.utc).isoformat()
+    _sub_files(home, "orq-1", "w1", "T3 code-worker: x",
+               _turn(iso(10), iso(70), "a") + _turn(iso(100), iso(130), "b"))
+    _sub_files(home, "orq-1", "r1", "revisar cosa", _turn(iso(20), iso(30), "c"))
+    _sub_files(home, "orq-1", "old", "T9 code-worker: viejo",
+               _turn(iso(-5000), iso(-4000), "d"))
+    rows, totals = report.build(repo, 8, home.home, TABLE)
+    sub = {r.role: r for r in rows if r.role != "Orquestador"}
+    assert set(sub) == {"agent-code-worker", "subagente"}
+    w = sub["agent-code-worker"]
+    assert w.task == 3 and w.rounds == 2 and not w.no_data
+    assert w.input == 20 and w.output == 40
+    assert abs(w.seconds - 90) < 1 and w.cost_kind == "calculated"
+    assert sub["subagente"].task is None and abs(sub["subagente"].seconds - 10) < 1
+
+
+def test_no_subagent_rows_for_other_tools(home, tmp_path):
+    repo = make_repo(tmp_path)
+    issue_window.start(repo, 8, "codex", "orq-1")
+    _sub_files(home, "orq-1", "w1", "T3 code-worker: x", _turn("2030-01-01T00:00:00+00:00", "2030-01-01T00:01:00+00:00", "a"))
+    rows, _ = report.build(repo, 8, home.home, TABLE)
+    assert [r.role for r in rows] == ["Orquestador"]
