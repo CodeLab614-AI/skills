@@ -19,15 +19,27 @@ ALLOWED_IMPORTS: Dict[str, FrozenSet[str]] = {
         "tempfile time typing urllib.error urllib.parse urllib.request "
         "xml.etree.ElementTree zlib".split()
     ),
+    "agent-orchestrator": frozenset(
+        "__future__ argparse datetime json os pathlib subprocess sys typing".split()
+    ),
 }
 
 OWN_PACKAGES: Dict[str, str] = {
     "explain-changes": "explain_changes_lib",
     "teach-me": "teach_me_lib",
+    "agent-orchestrator": "agent_orchestrator_lib",
 }
 
+PROC = "plugins/agent-orchestrator/skills/agent-orchestrator/scripts/agent_orchestrator_lib/proc.py"
+# Modules whose subprocess calls pass a caller-built argv list (a variable named
+# `argv`) instead of a literal list starting with "git".
+ARGV_FUNNELS: FrozenSet[str] = frozenset({PROC})
+
 RESTRICTED_MODULES: Dict[str, FrozenSet[str]] = {
-    "subprocess": frozenset({"skills/explain-changes/scripts/explain_changes_lib/gitcmd.py"}),
+    "subprocess": frozenset({
+        "skills/explain-changes/scripts/explain_changes_lib/gitcmd.py",
+        PROC,
+    }),
     "socket": frozenset({"skills/teach-me/scripts/teach_me_lib/net.py"}),
     "http.client": frozenset({"skills/teach-me/scripts/teach_me_lib/net.py"}),
     "urllib.request": frozenset({"skills/teach-me/scripts/teach_me_lib/net.py"}),
@@ -69,11 +81,17 @@ def _rel(path: Path, root: Path) -> str:
     return path.relative_to(root).as_posix()
 
 
+def _skills_roots(root: Path) -> List[Path]:
+    """`skills/` plus every `plugins/*/skills/`."""
+    roots = [root / "skills"]
+    plugins = root / "plugins"
+    if plugins.is_dir():
+        roots.extend(sorted(p / "skills" for p in plugins.iterdir()))
+    return [r for r in roots if r.is_dir()]
+
+
 def _skill_dirs(root: Path) -> List[Path]:
-    skills = root / "skills"
-    if not skills.is_dir():
-        return []
-    return sorted(p for p in skills.iterdir() if p.is_dir())
+    return sorted(p for base in _skills_roots(root) for p in base.iterdir() if p.is_dir())
 
 
 def _is_own(name: str, own: str) -> bool:
@@ -127,6 +145,11 @@ def _check_call(node: ast.Call, rel: str, violations: List[str]) -> None:
     for kw in node.keywords:
         if kw.arg == "shell":
             violations.append("%s:%d: 'shell=' keyword is not allowed" % (rel, node.lineno))
+        if kw.arg is None and rel in ARGV_FUNNELS:
+            violations.append(
+                "%s:%d: '**' keyword unpacking is not allowed (could hide shell=)"
+                % (rel, node.lineno)
+            )
     if isinstance(func, ast.Name) and func.id in BANNED_NAME_CALLS:
         violations.append("%s:%d: call to banned '%s'" % (rel, node.lineno, func.id))
     if (
@@ -145,6 +168,8 @@ def _check_call(node: ast.Call, rel: str, violations: List[str]) -> None:
         ):
             violations.append("%s:%d: call to banned 'os.%s'" % (rel, node.lineno, func.attr))
         if func.value.id == "subprocess":
+            if func.attr == "CompletedProcess" and rel in ARGV_FUNNELS:
+                return  # builds a result object; starts nothing
             if func.attr not in ("run", "Popen"):
                 violations.append(
                     "%s:%d: subprocess.%s is not allowed (only run/Popen with git)"
@@ -152,6 +177,8 @@ def _check_call(node: ast.Call, rel: str, violations: List[str]) -> None:
                 )
                 return
             first = node.args[0] if node.args else None
+            if rel in ARGV_FUNNELS and isinstance(first, ast.Name) and first.id == "argv":
+                return
             ok = (
                 isinstance(first, ast.List)
                 and first.elts
@@ -212,8 +239,7 @@ def find_instruction_violations(repo_root: Path) -> List[str]:
                     violations.append(
                         "%s:%d: dangerous instruction matches %s" % (rel, lineno, pattern.pattern)
                     )
-    skills = root / "skills"
-    if skills.is_dir():
+    for skills in _skills_roots(root):
         for path in sorted(skills.rglob("*")):
             if not path.is_file() or path.suffix not in (".py", ".md", ".yaml"):
                 continue
