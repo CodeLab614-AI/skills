@@ -1,0 +1,1 @@
+{"hooks":{"SessionStart":[{"matcher":"startup","hooks":[{"type":"command","command":"python3 \"${PLUGIN_ROOT}/probe/probe.py\" codex session-start"}]}],"PreToolUse":[{"matcher":"Bash|shell|exec_command","hooks":[{"type":"command","command":"python3 \"${PLUGIN_ROOT}/probe/probe.py\" codex pre-tool"}]}]}}

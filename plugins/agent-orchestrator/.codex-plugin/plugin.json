@@ -1,0 +1,1 @@
+{"name":"agent-orchestrator","version":"0.0.1-probe","description":"Probe build of agent-orchestrator (packaging test).","hooks":"./hooks/codex-hooks.json"}

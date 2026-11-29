@@ -1,0 +1,1 @@
+{"name":"codelab614-skills","owner":{"name":"CodeLab614-AI"},"plugins":[{"name":"agent-orchestrator","source":"./plugins/agent-orchestrator","description":"Orchestrator, workers and independent reviewers by issue."}]}
