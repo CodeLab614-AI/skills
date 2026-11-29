@@ -1,0 +1,61 @@
+"""Claude Code: ~/.claude/projects/*/<session>.jsonl.
+
+Reasoning: thinking tokens are already inside output_tokens and `reasoning` is
+None, so output is complete (REASONING_IN_OUTPUT is True).
+"""
+from __future__ import annotations
+
+from pathlib import Path
+from typing import List, Optional
+
+from .model import (Event, Usage, as_int, find_one, parse_iso, read_jsonl,
+                    safe_id)
+
+
+def _is_human(message: dict) -> bool:
+    content = message.get("content")
+    if isinstance(content, str):
+        return bool(content.strip())
+    if isinstance(content, list):
+        kinds = [part.get("type") for part in content if isinstance(part, dict)]
+        if "tool_result" in kinds:
+            return False
+        return "text" in kinds
+    return False
+
+
+def read(session_id: str, home: Path, extra: Optional[dict] = None) -> Optional[List[Event]]:
+    if not safe_id(session_id):
+        return None
+    path = find_one(Path(home) / ".claude" / "projects", "*/%s.jsonl" % session_id)
+    if path is None:
+        return None
+    events: List[Event] = []
+    seen_ids = set()
+    for obj in read_jsonl(path):
+        kind = obj.get("type")
+        message = obj.get("message")
+        ts = parse_iso(obj.get("timestamp"))
+        if ts is None or not isinstance(message, dict):
+            continue
+        if kind == "user":
+            if _is_human(message):
+                events.append(Event(ts=ts, kind="human"))
+        elif kind == "assistant":
+            usage = message.get("usage")
+            if not isinstance(usage, dict):
+                continue
+            mid = message.get("id")
+            if mid:
+                if mid in seen_ids:
+                    continue
+                seen_ids.add(mid)
+            events.append(Event(
+                ts=ts, kind="agent", model=message.get("model"),
+                usage=Usage(
+                    input=as_int(usage.get("input_tokens")),
+                    output=as_int(usage.get("output_tokens")),
+                    cache_read=as_int(usage.get("cache_read_input_tokens")),
+                    cache_write=as_int(usage.get("cache_creation_input_tokens")),
+                    reasoning=None, cost_usd=None)))
+    return events

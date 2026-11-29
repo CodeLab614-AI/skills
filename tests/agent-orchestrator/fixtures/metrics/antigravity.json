@@ -1,0 +1,1 @@
+{"conversation_id": "c1", "status": "ok", "response": "r", "duration_seconds": 12.5, "num_turns": 3, "usage": {"input_tokens": 400, "output_tokens": 60, "thinking_tokens": 11, "cache_read_tokens": 80, "total_tokens": 460}}
