@@ -1,0 +1,19 @@
+Worker permission files: what they cover and what is not verified.
+
+Antigravity (workers/antigravity-settings.json)
+  Denies git (any verb), rm -rf and sudo as command rules, and the .git folder as a write rule.
+  There is no rule that confines writes to the worktree: no verificado hasta la prueba de
+  empaquetado (Task 1). Until then, an Antigravity worker may write outside its worktree.
+
+Claude Code (--disallowedTools, see CLAUDE_DISALLOWED in launcher.py)
+  Rules are prefix matches. `git -C <path> <verb>` and `git -c k=v <verb>` cannot be matched by
+  verb, so the global options -C, -c, --git-dir, --work-tree and --namespace are denied as
+  prefixes (read-only `git -C` is blocked too). Reaching git through another program is not
+  expressible and is left to the guard hook.
+
+OpenCode (workers/opencode/opencode.json)
+  Wildcard rules per verb for `git <verb>`, `git -C * <verb>`, `git -c * <verb>` and
+  `git --* <verb>`. A wildcard can also deny harmless commands that merely contain those words.
+
+pi (pi/extensions/worker-guard.ts)
+  A regex skips git global options (-C, -c, --git-dir, --work-tree, ...) before the verb.

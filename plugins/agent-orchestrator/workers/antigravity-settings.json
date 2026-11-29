@@ -1,0 +1,48 @@
+{
+  "permissions": {
+    "allow": [
+      "command(grep)",
+      "command(head)",
+      "command(tail)",
+      "command(wc)",
+      "command(cut)",
+      "command(sort)",
+      "command(uniq)",
+      "command(cat)",
+      "command(ls)",
+      "command(sed -n)",
+      "command(find)"
+    ],
+    "deny": [
+      "command(git add)",
+      "command(git commit)",
+      "command(git push)",
+      "command(git reset)",
+      "command(git restore)",
+      "command(git checkout)",
+      "command(git switch)",
+      "command(git stash)",
+      "command(git rebase)",
+      "command(git merge)",
+      "command(git tag)",
+      "command(git clean)",
+      "command(git branch)",
+      "command(git cherry-pick)",
+      "command(git revert)",
+      "command(git rm)",
+      "command(git mv)",
+      "command(git worktree)",
+      "command(git config)",
+      "command(git apply)",
+      "command(git am)",
+      "command(git update-ref)",
+      "command(git notes)",
+      "command(git gc)",
+      "command(git)",
+      "command(rm -rf)",
+      "command(rm -fr)",
+      "command(sudo)",
+      "write_file(.git)"
+    ]
+  }
+}

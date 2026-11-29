@@ -1,0 +1,7 @@
+{"type": "user", "timestamp": "2026-01-01T10:00:00.000Z", "message": {"role": "user", "content": "prompt"}}
+{"type": "assistant", "timestamp": "2026-01-01T10:00:05.000Z", "message": {"id": "msg_1", "model": "claude-test-1", "role": "assistant", "content": [{"type": "text", "text": "x"}], "usage": {"input_tokens": 10, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 500}}}
+{"type": "assistant", "timestamp": "2026-01-01T10:00:06.000Z", "message": {"id": "msg_1", "model": "claude-test-1", "role": "assistant", "content": [{"type": "text", "text": "x"}], "usage": {"input_tokens": 10, "output_tokens": 100, "cache_read_input_tokens": 1000, "cache_creation_input_tokens": 500}}}
+{"type": "user", "timestamp": "2026-01-01T10:00:07.000Z", "message": {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": "r"}]}}
+{"type": "assistant", "timestamp": "2026-01-01T10:00:09.000Z", "message": {"id": "msg_2", "model": "claude-test-1", "role": "assistant", "content": [{"type": "text", "text": "x"}], "usage": {"input_tokens": 5, "output_tokens": 50, "cache_read_input_tokens": 2000, "cache_creation_input_tokens": 0}}}
+{"type": "user", "timestamp": "2026-01-01T10:05:00.000Z", "message": {"role": "user", "content": [{"type": "text", "text": "more"}]}}
+{"type": "summary", "summary": "s"}
