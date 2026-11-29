@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -14,6 +15,28 @@ from agent_orchestrator_lib.errors import BlockedError  # noqa: E402
 
 # name -> (configure(subparser), handler(args) -> dict). Later tasks add entries.
 COMMANDS: dict = {}
+
+
+def _configure_repo(sub) -> None:
+    sub.add_argument("--repo", default=".")
+
+
+def _handle_check(args) -> dict:
+    from agent_orchestrator_lib import checks
+
+    return checks.run_check(Path(args.repo))
+
+
+def _handle_init(args) -> dict:
+    from agent_orchestrator_lib import init_project
+
+    result = init_project.init(Path(args.repo))
+    return {"ok": True, "created": [str(p) for p in result.created],
+            "kept": [str(p) for p in result.kept]}
+
+
+COMMANDS["check"] = (_configure_repo, _handle_check)
+COMMANDS["init"] = (_configure_repo, _handle_init)
 
 
 def _setup_io() -> None:
