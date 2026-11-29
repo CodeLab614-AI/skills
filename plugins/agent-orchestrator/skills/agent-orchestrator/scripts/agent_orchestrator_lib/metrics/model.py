@@ -29,6 +29,7 @@ class Usage:
     cache_write: Optional[int] = None
     reasoning: Optional[int] = None
     cost_usd: Optional[float] = None
+    cache_write_1h: Optional[int] = None  # part of cache_write kept 1 hour (cache_write is the total)
 
 
 @dataclass(frozen=True)

@@ -117,6 +117,43 @@ COMMANDS["runs"] = (_runs_args, _handle_runs)
 COMMANDS["_wait-run"] = (_wait_args, _handle_wait_run)  # internal: the detached waiter
 
 
+def _window_args(parser):
+    parser.add_argument("action", choices=["start", "finish"])
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--tool", default=None)
+    parser.add_argument("--session-id", default=None)
+    _configure_repo(parser)
+
+
+def _handle_window(args) -> dict:
+    from agent_orchestrator_lib import issue_window
+    repo = Path(args.repo)
+    if args.action == "start":
+        return {"ok": True, "window": issue_window.start(repo, args.issue, args.tool, args.session_id)}
+    return {"ok": True, "window": issue_window.finish(repo, args.issue)}
+
+
+def _metrics_args(parser):
+    parser.add_argument("--issue", type=int, required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--prices", default=None)
+    _configure_repo(parser)
+
+
+def _handle_metrics(args) -> dict:
+    from agent_orchestrator_lib import paths, prices, report
+    table = prices.load(Path(args.prices) if args.prices else paths.skill_root() / "scripts" / "prices.json")
+    rows, totals = report.build(Path(args.repo), args.issue, Path.home(), table)
+    out = Path(args.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(report.render(args.issue, rows, totals), encoding="utf-8")
+    return {"ok": True, "out": str(out), "rows": len(rows)}
+
+
+COMMANDS["issue-window"] = (_window_args, _handle_window)
+COMMANDS["metrics"] = (_metrics_args, _handle_metrics)
+
+
 def _setup_io() -> None:
     """JSON is always UTF-8, whatever the locale."""
     for stream, errs in ((sys.stdout, "replace"), (sys.stdin, "strict")):

@@ -50,6 +50,9 @@ def read(session_id: str, home: Path, extra: Optional[dict] = None) -> Optional[
                 if mid in seen_ids:
                     continue
                 seen_ids.add(mid)
+            creation = usage.get("cache_creation")
+            write_1h = (as_int(creation.get("ephemeral_1h_input_tokens"))
+                        if isinstance(creation, dict) else None)
             events.append(Event(
                 ts=ts, kind="agent", model=message.get("model"),
                 usage=Usage(
@@ -57,5 +60,5 @@ def read(session_id: str, home: Path, extra: Optional[dict] = None) -> Optional[
                     output=as_int(usage.get("output_tokens")),
                     cache_read=as_int(usage.get("cache_read_input_tokens")),
                     cache_write=as_int(usage.get("cache_creation_input_tokens")),
-                    reasoning=None, cost_usd=None)))
+                    reasoning=None, cost_usd=None, cache_write_1h=write_1h)))
     return events

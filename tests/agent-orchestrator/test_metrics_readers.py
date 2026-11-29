@@ -164,3 +164,11 @@ def test_reasoning_semantics_declared_per_reader():
     from agent_orchestrator_lib.metrics.model import REASONING_IN_OUTPUT
     assert REASONING_IN_OUTPUT == {"claude": True, "codex": True, "pi": True,
                                    "opencode": False, "antigravity": None}
+
+
+def test_claude_reader_cache_breakdown_5m_1h(tmp_path):
+    _put("claude_cache_1h.jsonl", tmp_path / ".claude/projects/p" / (SID + ".jsonl"))
+    events = [e for e in claude.read(SID, tmp_path, {}) if e.kind == "agent"]
+    assert events[0].usage.cache_write == 500 and events[0].usage.cache_write_1h == 300
+    # no breakdown: everything is 5m, so the 1h part is unknown/absent
+    assert events[1].usage.cache_write == 40 and events[1].usage.cache_write_1h is None
