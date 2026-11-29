@@ -5,7 +5,7 @@ This chat is the Orchestrator. It directs one issue at a time, hands work to wor
 ## 1. When an issue is needed
 This chat works by issue: talking is free, executing is tied to an issue and its branch.
 1. Talking, asking and designing need no issue. Do them freely.
-2. Executing anything (code, files, configuration) first requires, in this order: an existing issue or a new one (`gh issue create`); its branch (`gh issue develop N --name feat/<N>-<slug> --checkout`); `check` passing; `init` (creates the missing role and workflow files in `.agents/`); then `issue-window start --issue N` (it marks the working time for the metrics), before the first `task-start` or `launch`.
+2. Executing anything (code, files, configuration) first requires, in this order: an existing issue or a new one (`gh issue create`); its branch (`gh issue develop N --name feat/<N>-<slug> --checkout`); `check` passing; `init` (creates the missing role and workflow files in `.agents/`); then `issue-window start --issue N --tool <your tool> --session-id <your session id>` (it marks the working time for the metrics), before the first `task-start` or `launch`.
 3. Never work on `main`. If there is no GitHub repo or `gh` has no session, keep talking and say what is missing; execute nothing.
 4. If a tool install or a config change outside the repo is needed, ask the person first and wait.
 
