@@ -56,7 +56,7 @@ Not verified yet (needs the branch on GitHub, task T12): installing from `CodeLa
 | Claude Code | `{"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": …, "sessionTitle": "Orquestador"}}` | yes (`custom-title` in the transcript) | `session_id` |
 | Codex | same without `sessionTitle` (the schema rejects unknown keys) | no | `session_id` |
 | OpenCode | `ctx.session.hook("context", e => e.system.push({type: "text", text}))` | yes, `ctx.session.update({sessionID, title})` | `event.sessionID` |
-| pi | `before_agent_start` returning `{message: {customType, content, display: false}}` | yes, `pi.setSessionName()` in `session_start` | not in the event; use the session file |
+| pi | `before_agent_start` returning `{message: {customType, content, display: false}}` | yes, `pi.setSessionName()` in `session_start` | not in the event; `ctx.sessionManager.getSessionId()` (`ctx` is the handler's 2nd argument) |
 | Antigravity | `{"injectSteps": [{"systemMessage": {"systemMessage": …}}]}` | no | `conversationId` |
 
 Antigravity also fires SessionStart in `agy --print` workers: the worker marker is required there.

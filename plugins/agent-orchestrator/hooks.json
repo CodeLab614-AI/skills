@@ -1,0 +1,11 @@
+{
+  "agent-orchestrator": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "python3 ./skills/agent-orchestrator/scripts/agent_orchestrator.py session-start --tool antigravity",
+        "timeout": 10
+      }
+    ]
+  }
+}
