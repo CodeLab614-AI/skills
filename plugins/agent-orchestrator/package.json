@@ -1,1 +1,13 @@
-{"name":"agent-orchestrator","version":"0.0.1-probe","type":"module","exports":{".":"./opencode/agent-orchestrator.js"},"pi":{"extensions":["./pi/extensions/agent-orchestrator.ts"]}}
+{
+  "name": "agent-orchestrator",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": "./opencode/agent-orchestrator.js"
+  },
+  "pi": {
+    "extensions": [
+      "./pi/extensions/agent-orchestrator.ts"
+    ]
+  }
+}

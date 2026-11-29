@@ -1,1 +1,6 @@
-{"name":"agent-orchestrator","version":"0.0.1-probe","description":"Probe build of agent-orchestrator (packaging test).","hooks":"./hooks/codex-hooks.json"}
+{
+  "name": "agent-orchestrator",
+  "version": "0.1.0",
+  "description": "Orchestrator, workers and independent reviewers, always by issue.",
+  "hooks": "./hooks/codex-hooks.json"
+}
